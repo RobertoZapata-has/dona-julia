@@ -75,6 +75,19 @@ button{cursor:pointer}
 .go{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;min-height:48px;padding:10px 16px;text-decoration:none}
 .mesas6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mesas6 a{display:grid;place-items:center;min-height:44px;border:2px solid var(--red);border-radius:10px;color:var(--red);font-weight:800;text-decoration:none}
+.dhero .kind{font-size:14px;letter-spacing:.03em;color:#6b4a40;margin:0 0 4px}
+.dhero h1{font-size:clamp(44px,9vw,78px);line-height:1.02}
+.dhero h1 span{display:block}
+.dhero .tag{font-family:"Dancing Script",cursive;font-weight:600;font-size:clamp(21px,3.4vw,27px);color:#5a2a22;margin:8px 0 14px;line-height:1.2}
+.status{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#fffaf0;border:1px solid #ead7b8;margin-bottom:22px;max-width:380px}
+.status svg{flex:none;width:38px;height:38px}
+.status b{display:block;font-size:15px;line-height:1.25;color:#3a1a16}
+.status small{display:block;font-size:13px;color:#6b4a40;line-height:1.3;margin-top:2px}
+.steam path{fill:none;stroke:#b89a86;stroke-width:1.6;stroke-linecap:round;opacity:0;animation:steam 2.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.8s}.steam path:nth-child(3){animation-delay:1.6s}
+.closed .steam{display:none}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-6px)}}
+@media(max-width:520px){.dhero .wrap{grid-template-columns:minmax(0,1fr) 38vw}.status{padding:9px 11px}}
 .homeNote{font-size:13px;color:var(--soft);text-align:center;padding-bottom:30px;margin:0}
 @media(max-width:760px){.roles{grid-template-columns:1fr}}
 </style>
@@ -372,6 +385,19 @@ const STEPS_D=[['nuevo','Recibido'],['cocina','En la cocina'],['camino','En cami
 const STEPS_R=[['nuevo','Recibido'],['cocina','En la cocina'],['listo','Listo para retirar'],['entregado','Retirado']];
 const ZONAS=[['Hasta 2 km',1500],['De 2 a 4 km',2500],['De 4 a 6 km',3500]];
 const MIN_DEL=12000;
+const HORARIOS=[[11*60,15*60],[19*60,24*60]];
+const hh=v=>(v%1440===0?'00':Math.floor(v/60))+(v%60?':'+String(v%60).padStart(2,'0'):'')+' hs';
+function estado(){
+  let m;try{const p=new Intl.DateTimeFormat('es-AR',{timeZone:'America/Argentina/Mendoza',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;m=g('hour')*60+g('minute')}catch(e){const d=new Date();m=d.getHours()*60+d.getMinutes()}
+  const cur=HORARIOS.find(([a,b])=>m>=a&&m<b);
+  if(cur)return{open:true,t:'Las ollas están en el fuego',s:'Tomamos pedidos hasta las '+hh(cur[1])};
+  const nx=hh((HORARIOS.find(([a])=>a>m)||HORARIOS[0])[0]);
+  if(m<6*60)return{open:false,nx,t:'Doña Julia ya apagó las hornallas',s:'Descansa un ratito. Mañana a las '+nx+' te espera.'};
+  if(m<HORARIOS[0][0])return{open:false,nx,t:'Doña Julia está picando las verduras…',s:'Abre a las '+nx+'. Podés ir dejando tu pedido.'};
+  return{open:false,nx,t:'Doña Julia está amasando para la noche…',s:'Volvemos a las '+nx+'. Podés ir dejando tu pedido.'};
+}
+const POT='<svg viewBox="0 0 40 40" aria-hidden="true"><g class="steam"><path d="M14 13c-2-3 2-4 0-7"/><path d="M20 12c-2-3 2-4 0-7"/><path d="M26 13c-2-3 2-4 0-7"/></g><path d="M7 19h26v4a10 10 0 0 1-10 10h-6A10 10 0 0 1 7 23z" fill="#a3282a"/><path d="M5 19h30" stroke="#4b211c" stroke-width="2.4" stroke-linecap="round"/><path d="M11 24c1 3 3 5 6 5.5" stroke="#ffffff70" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="20" cy="16.5" r="1.8" fill="#4b211c"/></svg>';
+const statusHTML=()=>{const e=estado();return `<div class="status ${e.open?'':'closed'}">${POT}<span><b>${e.t}</b><small>${e.s}</small></span></div>`};
 const mine=()=>{try{return JSON.parse(localStorage.getItem('dj_mios'))||[]}catch(e){return[]}};
 const addMine=id=>{try{localStorage.setItem('dj_mios',JSON.stringify([...mine(),id].slice(-10)))}catch(e){}};
 let dForm={tipo:'del',zona:0,pago:'mp',nom:'',dir:'',ref:''};
@@ -379,7 +405,7 @@ function trackCard(o){const st=o.tipo==='retiro'?STEPS_R:STEPS_D;let si=st.findI
 function vDel(){
   if(cartMesa!=='d'){cart=[];cartMesa='d'}
   const ids=mine(),os=S.orders.filter(o=>ids.includes(o.id)&&(o.status!=='entregado'||Date.now()-o.t<45*60000));
-  return `<header class="mh"><div class="wrap"><img src="${JULIA}" alt=""><div><h1>Doña Julia</h1><small>Comida casera a tu casa</small></div><div class="mesaTag">Pedí<b>online</b></div></div><div class="lace" style="background-color:transparent"></div></header><div class="wrap">${os.map(trackCard).join('')}</div>${menuBlock()}`;
+  return `<header class="home dhero"><div class="wrap"><div><p class="kind">Casa de comidas caseras · pedidos a domicilio</p><h1>Doña <span>Julia</span></h1><p class="tag">Mimitos desde la cocina a tu corazón ♡</p>${statusHTML()}</div><img class="julia" src="${JULIA}" alt="Ilustración de Doña Julia con su cuchara de madera y un plato de comida casera" width="460" height="590"></div><div class="lace" style="background-color:transparent"></div></header><div class="wrap">${os.map(trackCard).join('')}</div>${menuBlock()}`;
 }
 function vMesa(n){
   if(cartMesa!==n){cart=[];cartMesa=n}
@@ -446,7 +472,7 @@ function delForm(t){
   <fieldset><label class="lbl" for="dn">Tu nombre</label><input class="tin" id="dn" data-f="nom" value="${esc(F.nom)}" placeholder="Nombre y apellido"></fieldset>
   <fieldset><legend>¿Cómo pagás?</legend>${r('pago','mp','Mercado Pago','<small>ahora</small>')}${r('pago','tr','Transferencia','<small>al alias</small>')}${r('pago','ef','Efectivo','<small>al recibir</small>')}</fieldset>
   <div class="sum"><div><span>Subtotal</span><span class="price">${fmt(t)}</span></div>${F.tipo==='del'?`<div><span>Envío</span><span class="price">${fmt(env)}</span></div>`:''}<div class="tot"><span>Total</span><span class="price">${fmt(t+env)}</span></div></div>
-  ${falta?`<p class="note" style="color:var(--red);font-weight:700">El mínimo para delivery es ${fmt(MIN_DEL)}. Te faltan ${fmt(MIN_DEL-t)}.</p>`:''}<p class="note" id="derr" style="color:var(--red);font-weight:700"></p>
+  ${falta?`<p class="note" style="color:var(--red);font-weight:700">El mínimo para delivery es ${fmt(MIN_DEL)}. Te faltan ${fmt(MIN_DEL-t)}.</p>`:''}${estado().open?'':`<p class="note" style="color:var(--red);font-weight:700">Julia todavía no abrió la cocina: dejá tu pedido y te lo confirma a las ${estado().nx}.</p>`}<p class="note" id="derr" style="color:var(--red);font-weight:700"></p>
   <button type="button" class="cta ${F.pago==='mp'?'mp':''}" data-act="sendDel" ${falta?'disabled style="opacity:.5"':''}><span>${F.pago==='mp'?'Pagar con Mercado Pago':'Enviar pedido'}</span><span class="price">${fmt(t+env)}</span></button>
   ${F.pago==='mp'?'<p class="note">En la demo el pago se simula.</p>':''}`;
 }
@@ -465,7 +491,7 @@ function sheetBill(n){
 /* ---------- cocina ---------- */
 function vCocina(){
   const now=Date.now(),calls=S.calls.filter(c=>!c.done);
-  const col=(st,cls,title,btn)=>{const os=S.orders.filter(o=>o.status===st).sort((a,b)=>a.t-b.t);return `<section class="rail ${cls}"><h2>${title}<b>${os.length}</b></h2>${os.map(o=>{const m=Math.floor((now-o.t)/60000);return `<article class="com"><div class="top"><b>${o.tipo==='mesa'||!o.tipo?'Mesa '+o.mesa:o.tipo==='del'?'Delivery':'Retira'}</b><span class="min ${m>=15&&st!=='listo'?'late':''}">#${o.num} · ${m} min</span></div>${o.cli?`<p style="margin:-2px 0 8px;font-size:14px;color:#7a5a50"><b style="color:#2a1714">${esc(o.cli.nom)}</b>${o.tipo==='del'?' · '+esc(o.cli.dir):''}</p>`:''}<ul>${o.items.map(i=>`<li><b>${i.q}×</b> ${esc(i.n)}${i.ops.length?`<small>${esc(i.ops.join(' · '))}</small>`:''}${i.note?`<q>${esc(i.note)}</q>`:''}</li>`).join('')}</ul><button type="button" class="adv" data-act="adv" data-id="${o.id}">${st==='listo'&&o.tipo==='del'?'Salió con el cadete':st==='listo'&&o.tipo==='ret'?'Lo retiraron':btn}</button></article>`}).join('')||'<p class="emptyK">Sin comandas</p>'}</section>`};
+  const col=(st,cls,title,btn)=>{const os=S.orders.filter(o=>o.status===st).sort((a,b)=>a.t-b.t);return `<section class="rail ${cls}"><h2>${title}<b>${os.length}</b></h2>${os.map(o=>{const m=Math.floor((now-o.t)/60000);return `<article class="com"><div class="top"><b>${o.tipo==='mesa'||!o.tipo?'Mesa '+o.mesa:o.tipo==='del'?'Delivery':'Retira'}</b><span class="min ${m>=15&&st!=='listo'?'late':''}">#${o.num} · ${m} min</span></div>${o.fuera?'<p style="margin:-2px 0 6px;font-size:13px;font-weight:800;color:#b7791f">Pedido dejado fuera de horario</p>':''}${o.cli?`<p style="margin:-2px 0 8px;font-size:14px;color:#7a5a50"><b style="color:#2a1714">${esc(o.cli.nom)}</b>${o.tipo==='del'?' · '+esc(o.cli.dir):''}</p>`:''}<ul>${o.items.map(i=>`<li><b>${i.q}×</b> ${esc(i.n)}${i.ops.length?`<small>${esc(i.ops.join(' · '))}</small>`:''}${i.note?`<q>${esc(i.note)}</q>`:''}</li>`).join('')}</ul><button type="button" class="adv" data-act="adv" data-id="${o.id}">${st==='listo'&&o.tipo==='del'?'Salió con el cadete':st==='listo'&&o.tipo==='ret'?'Lo retiraron':btn}</button></article>`}).join('')||'<p class="emptyK">Sin comandas</p>'}</section>`};
   return `<div class="kitchen"><div class="wrap"><div class="kh"><h1>Cocina de Julia</h1><span class="clock">${hm(now)}</span><button type="button" class="snd" data-act="sound">${sound?'Sonido activado':'Activar sonido'}</button></div>
   <div class="calls">${calls.map(c=>`<div class="call"><span>Mesa ${c.mesa} ${c.tipo==='moza'?'llama a la moza':'pide la cuenta · '+esc(c.det)}</span><button type="button" data-act="callDone" data-id="${c.id}">${c.tipo==='moza'?'Voy':'Cobrado'}</button></div>`).join('')}</div>
   <div class="rails">${col('nuevo','n','Nuevos','Empezar a cocinar')}${col('cocina','c','En cocina','Listo')}${col('listo','l','Para servir','Entregado en la mesa')}</div></div></div>`;
@@ -475,7 +501,7 @@ function beep(){
   if(sound&&actx&&n>lastNew){try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
   lastNew=n;
 }
-setInterval(()=>{const r=route().r;if(r==='cocina'||(r==='mesa'&&sheet.hidden))render()},30000);
+setInterval(()=>{const r=route().r;if(r==='cocina'||((r==='mesa'||r==='delivery')&&sheet.hidden))render()},30000);
 
 /* ---------- panel de Julia ---------- */
 let delSure='',qrLib=null;
@@ -542,7 +568,7 @@ document.addEventListener('click',e=>{
   if(a==='l-'||a==='l+'){const l=cart[+b.dataset.i];l.q+=a==='l+'?1:-1;if(!l.q)cart.splice(+b.dataset.i,1);if(cart.length)sheetCart();else closeSheet();render();return}
   if(a==='sendOrder'){S.seq++;S.orders.push({id:'o'+S.seq,num:S.seq,mesa:R.n,items:cart.map(({k,...l})=>l),total:cart.reduce((x,l)=>x+l.unit*l.q,0),status:'nuevo',t:Date.now(),paid:false});cart=[];closeSheet();commit();toast('¡Julia ya tiene tu pedido!');return}
   if(a==='sendDel'){const t=cart.reduce((x,l)=>x+l.unit*l.q,0),F=dForm,err=[];if(!F.nom.trim())err.push('Contanos tu nombre.');if(F.tipo==='del'&&!F.dir.trim())err.push('Falta la dirección.');if(err.length){$('derr').textContent=err.join(' ');return}
-    const go=()=>{const env=F.tipo==='del'?ZONAS[F.zona][1]:0;S.seq++;const o={id:'o'+S.seq,num:S.seq,mesa:null,tipo:F.tipo,cli:{nom:F.nom.trim(),dir:F.dir.trim()+(F.ref.trim()?' ('+F.ref.trim()+')':''),zona:ZONAS[F.zona][0]},envio:env,pago:{m:F.pago,ok:F.pago==='mp'},items:cart.map(({k,...l})=>l),total:t+env,status:'nuevo',t:Date.now(),paid:false};S.orders.push(o);addMine(o.id);cart=[];closeSheet();commit();toast(F.pago==='mp'?'Pago aprobado ✓ Julia ya tiene tu pedido':'¡Julia ya tiene tu pedido!');
+    const go=()=>{const env=F.tipo==='del'?ZONAS[F.zona][1]:0;S.seq++;const o={id:'o'+S.seq,num:S.seq,mesa:null,tipo:F.tipo,cli:{nom:F.nom.trim(),dir:F.dir.trim()+(F.ref.trim()?' ('+F.ref.trim()+')':''),zona:ZONAS[F.zona][0]},envio:env,pago:{m:F.pago,ok:F.pago==='mp'},items:cart.map(({k,...l})=>l),total:t+env,status:'nuevo',t:Date.now(),paid:false,fuera:!estado().open};S.orders.push(o);addMine(o.id);cart=[];closeSheet();commit();toast(F.pago==='mp'?'Pago aprobado ✓ Julia ya tiene tu pedido':'¡Julia ya tiene tu pedido!');
       if(F.pago==='tr')openSheet(`<div class="ph"><h2 class="hand">Transferí y listo</h2>${X}</div><div class="copy"><div><small>Alias</small><br><b>${ALIAS}</b></div><button type="button" data-act="copy" data-v="${ALIAS}">Copiar</button></div><div class="copy"><div><small>Monto</small><br><b>${fmt(o.total)}</b></div><button type="button" data-act="copy" data-v="${o.total}">Copiar</button></div><p class="note">Julia confirma la transferencia desde su panel y tu pedido sigue su curso.</p>`)};
     if(F.pago==='mp'){b.disabled=true;b.firstElementChild.textContent='Procesando pago…';setTimeout(go,1200)}else go();return}
   if(a==='moza'){const n=+b.dataset.n;if(!S.calls.some(c=>c.mesa===n&&!c.done&&c.tipo==='moza')){S.calls.push({id:'c'+Date.now(),mesa:n,tipo:'moza',t:Date.now(),done:false});commit();toast('Avisamos a la moza')}return}
