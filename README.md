@@ -10,7 +10,8 @@ Menú online de Doña Julia, casa de comidas caseras. El cliente arma el pedido 
 Una sola página con un selector arriba para pasar entre las tres partes:
 
 - **Doña Julia** (`#admin`): ventas del día, carta con precios editables y platos agotados, mesas con su QR y cobro, opiniones.
-- **Cocina** (`#cocina`): comandas Nuevos → En cocina → Para servir, avisos de "llamar a la moza" y "pide la cuenta".
+- **Cocina** (`#cocina`): comandas de salón y delivery, Nuevos → En cocina → Para servir, avisos de "llamar a la moza" y "pide la cuenta".
+- **Cliente delivery** (`#delivery`): pide desde su casa con delivery o retiro, paga (Mercado Pago simulado, transferencia o efectivo) y sigue el pedido hasta que llega.
 - **Cliente en la mesa** (`#mesa-1` a `#mesa-6`): carta, seguimiento del pedido, llamar a la moza, pagar (Mercado Pago simulado, efectivo o transferencia) y calificar.
 
 Los datos de la demo se guardan en el navegador del dispositivo y se sincronizan entre pestañas. La versión real va a usar una base de datos (Supabase) para conectar varios celulares.
