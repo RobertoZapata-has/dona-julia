@@ -88,7 +88,7 @@ button{cursor:pointer}
       <li><svg viewBox="0 0 52 52"><path d="M42 26a16 16 0 0 1-23.6 14L10 42l2.2-8A16 16 0 1 1 42 26z" stroke="var(--ink)"/><path d="M19 22h14M19 28h9" stroke="var(--sage)"/></svg><b>Lo mandás por WhatsApp</b>Te lo dejamos escrito</li>
       <li><svg viewBox="0 0 52 52"><path d="M12 26h28v5a11 11 0 0 1-11 11h-6a11 11 0 0 1-11-11z" stroke="var(--ink)"/><path d="M9 26h34M26 22v-2" stroke="var(--ink)"/><path d="M20 15c-1-3 1-4 0-7m6 6c-1-3 1-4 0-7m6 8c-1-3 1-4 0-7" stroke="var(--red)"/></svg><b>Julia confirma y cocina</b>Y te dice cuánto tarda</li>
     </ol>
-    <p class="sample">Versión de prueba: el menú, los precios, las zonas y el alias son de ejemplo.</p>
+    <p class="sample">Versión de prueba: la carta es la real; las zonas de envío y el alias todavía son de ejemplo.</p>
   </section>
 </div>
 
@@ -235,41 +235,45 @@ const CFG={
   wa:'5492617092287',
   alias:'DONA.JULIA.MP',
   titular:'Doña Julia Comidas',
-  minDelivery:12000,
+  minDelivery:8000,
   horarios:[[11*60,15*60],[19*60,24*60]],
   zonas:[{n:'Hasta 2 km',c:1500},{n:'De 2 a 4 km',c:2500},{n:'De 4 a 6 km',c:3500}]
 };
-const GUAR={t:'Guarnición',ch:[['Papas fritas',0],['Puré de papas',0],['Ensalada mixta',0]]};
-const SALSA={t:'Salsa',ch:[['Fileto',0],['Crema',0],['Mixta',0],['Bolognesa',1500]]};
-const CANT={t:'Cantidad',ch:[['Unidad',0],['Media docena',7000],['Docena',14500]]};
+const CANT={t:'_',ch:[]};
 const MENU=[
- {id:'dia',n:'Platos del día',s:'Lo que salió hoy de las ollas de Julia. Porciones abundantes.',items:[
-  {id:'guiso',n:'Guiso de lentejas',d:'Con chorizo colorado, panceta y verduras.',p:9500,dia:1},
-  {id:'carbo',n:'Carbonada mendocina',d:'Carne, zapallo, choclo y durazno, servida en su caldo.',p:10500,dia:1},
-  {id:'pastel',n:'Pastel de papas',d:'Carne cortada a cuchillo, huevo y aceitunas bajo puré gratinado.',p:11000}]},
- {id:'minutas',n:'Minutas',s:'Todas con guarnición a elección.',items:[
-  {id:'milac',n:'Milanesa de carne',d:'De nalga, rebozada en el día.',p:12500,o:[GUAR,{t:'Estilo',ch:[['Simple',0],['Napolitana',2500],['A caballo',1500]]}]},
-  {id:'milap',n:'Milanesa de pollo',d:'Suprema tierna y dorada.',p:11500,o:[GUAR,{t:'Estilo',ch:[['Simple',0],['Napolitana',2500]]}]},
-  {id:'tort',n:'Tortilla de papas',d:'Jugosa por dentro, para 2 personas.',p:8500,o:[{t:'Versión',ch:[['Clásica',0],['Con cebolla',0]]}]}]},
- {id:'pastas',n:'Pastas caseras',s:'Amasadas por Julia. Elegí la salsa.',items:[
-  {id:'noq',n:'Ñoquis de papa',d:'Livianos, como los del 29.',p:9000,o:[SALSA]},
-  {id:'rav',n:'Ravioles de verdura y ricota',d:'Docena generosa.',p:10000,o:[SALSA]},
-  {id:'can',n:'Canelones de verdura',d:'Gratinados con salsa mixta.',p:10500}]},
- {id:'empanadas',n:'Empanadas',s:'Al horno. Por unidad, media docena o docena.',items:[
-  {id:'empc',n:'Empanada de carne',d:'Cortada a cuchillo, con huevo y aceituna.',p:1500,o:[CANT]},
-  {id:'empp',n:'Empanada de pollo',d:'Con morrón y verdeo.',p:1500,o:[CANT]},
-  {id:'emph',n:'Empanada de humita',d:'Choclo cremoso con queso.',p:1500,o:[CANT]}]},
- {id:'guarniciones',n:'Guarniciones',s:'Para sumar al plato.',items:[
-  {id:'papas',n:'Papas fritas',d:'Porción grande.',p:5000},
-  {id:'pure',n:'Puré de papas',d:'Con manteca y nuez moscada.',p:4000},
-  {id:'ens',n:'Ensalada mixta',d:'Lechuga, tomate y cebolla.',p:4000}]},
- {id:'postres',n:'Postres',s:'Para terminar con un mimo.',items:[
-  {id:'flan',n:'Flan casero',d:'Con dulce de leche o crema.',p:4500,o:[{t:'Con',ch:[['Dulce de leche',0],['Crema',0],['Mixto',500]]}]},
-  {id:'arroz',n:'Arroz con leche',d:'Con canela, tibio o frío.',p:4000},
-  {id:'budin',n:'Budín de pan',d:'Con caramelo.',p:4500}]},
- {id:'bebidas',n:'Bebidas',s:'Bien frías.',items:[
-  {id:'agua',n:'Agua sin gas 500 ml',d:'',p:1500},
-  {id:'gas',n:'Gaseosa 1,5 L',d:'Línea Coca-Cola.',p:4000,o:[{t:'Sabor',ch:[['Coca-Cola',0],['Sprite',0],['Fanta',0]]}]}]}
+ {id:'caseros',n:'Platos caseros',s:'Todos a $8.000.',items:[
+  {id:'cost',n:'Costeletas con guarnición',d:'Con arroz o fideos, y papas o ensalada.',p:8000,o:[{t:'Guarnición',ch:[['Arroz',0],['Fideos',0]]},{t:'Y además',ch:[['Papas fritas',0],['Ensalada',0]]}]},
+  {id:'mila',n:'Milanesa con guarnición',d:'Con papas fritas o ensalada.',p:8000,o:[{t:'Guarnición',ch:[['Papas fritas',0],['Ensalada',0]]}]},
+  {id:'milan',n:'Milanesa napolitana',d:'Con puré, papas fritas o ensalada.',p:8000,o:[{t:'Guarnición',ch:[['Puré de papas',0],['Papas fritas',0],['Ensalada',0]]}]},
+  {id:'bife',n:'Bife borracho',d:'Con su porción de papas fritas y huevo frito.',p:8000},
+  {id:'aji',n:'Ají de fideos',d:'Con ensalada.',p:8000},
+  {id:'polloap',n:'Pollo con arroz y papa',d:'',p:8000},
+  {id:'picante',n:'Picante de pollo',d:'',p:8000},
+  {id:'fidbol',n:'Fideos con boloñesa',d:'',p:8000},
+  {id:'broaster',n:'Pollo a la broaster',d:'Con bombas de papa y ensalada.',p:8000}]},
+ {id:'pizzas',n:'Pizzas',s:'',items:[
+  {id:'muzza',n:'Muzza',d:'',p:10000},
+  {id:'morron',n:'Especial con morrón',d:'',p:13000},
+  {id:'fugazza',n:'Fugazza',d:'',p:13000},
+  {id:'cebolla',n:'Con cebolla caramelizada',d:'',p:13000},
+  {id:'napo',n:'Napolitana',d:'',p:13000},
+  {id:'huevo',n:'Especial con huevo frito',d:'',p:15000}]},
+ {id:'empanadas',n:'Empanadas',s:'Por docena.',items:[
+  {id:'empc',n:'Empanadas de carne',d:'La docena.',p:10000},
+  {id:'empjq',n:'Empanadas de jamón y queso',d:'La docena.',p:12000}]},
+ {id:'lomos',n:'Lomos',s:'',items:[
+  {id:'lomo',n:'Lomo',d:'Elegí el tamaño.',p:13000,o:[{t:'Tamaño',ch:[['25 cm',0],['30 cm',2000]]}]}]},
+ {id:'hamburguesas',n:'Hamburguesas',s:'',items:[
+  {id:'hchica',n:'Hamburguesa chica rellena',d:'',p:7000},
+  {id:'hgrande',n:'Hamburguesa grande completa',d:'',p:10000}]},
+ {id:'papas',n:'Papas',s:'',items:[
+  {id:'pmed',n:'Papas fritas medianas',d:'',p:4000},
+  {id:'pgr',n:'Papas fritas grandes',d:'',p:5000},
+  {id:'salchi',n:'Salchipapa grande',d:'',p:6000},
+  {id:'pesp',n:'Papa especial',d:'Con jamón, queso y huevo.',p:7000}]},
+ {id:'panchos',n:'Panchos',s:'',items:[
+  {id:'pancho',n:'Pancho',d:'',p:2000},
+  {id:'panchop',n:'Pancho con lluvia de papas',d:'',p:2500}]}
 ];
 const ITEMS={};MENU.forEach(c=>c.items.forEach(i=>ITEMS[i.id]=i));
 const $=id=>document.getElementById(id);
@@ -277,7 +281,7 @@ const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let cart=load('dj_carrito',[]);
+let cart=load('dj_carrito2',[]);
 let open=true,nextOpen='';
 
 /* Julia según la hora (hora de Mendoza) */
@@ -301,7 +305,7 @@ status();setInterval(status,60000);
 /* menú */
 $('cats').innerHTML=MENU.map((c,i)=>`<button type="button" data-cat="${c.id}" class="${i?'':'on'}">${esc(c.n)}</button>`).join('');
 $('menu').innerHTML=MENU.map(c=>`<section id="sec-${c.id}"><div class="ficha"><h2 class="hand">${esc(c.n)}</h2>${c.s?`<p class="sub">${esc(c.s)}</p>`:''}${c.items.map(i=>`
-  <div class="item"><div><div class="row"><h3>${esc(i.n)}${i.dia?'<span class="badge">¡hoy!</span>':''}</h3><span class="dots"></span><span class="price">${fmt(i.p)}${i.o&&i.o.includes(CANT)?' c/u':''}</span></div>${i.d?`<p>${esc(i.d)}</p>`:''}<div class="inc" data-inc="${i.id}"></div></div>
+  <div class="item"><div><div class="row"><h3>${esc(i.n)}${i.dia?'<span class="badge">¡hoy!</span>':''}</h3><span class="dots"></span><span class="price">${i.id==='lomo'?'desde '+fmt(i.p):fmt(i.p)}</span></div>${i.d?`<p>${esc(i.d)}</p>`:''}<div class="inc" data-inc="${i.id}"></div></div>
   <button class="add" type="button" data-add="${i.id}" aria-label="Agregar ${esc(i.n)}">+</button></div>`).join('')}</div></section>`).join('');
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;$('sec-'+b.dataset.cat).scrollIntoView({behavior:'smooth'})});
 const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id=en.target.id.slice(4);document.querySelectorAll('#cats button').forEach(b=>{const on=b.dataset.cat===id;b.classList.toggle('on',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})})}}),{rootMargin:'-80px 0px -70% 0px'});
@@ -344,7 +348,7 @@ const isDel=()=>$('entDel').checked;
 const envio=()=>isDel()?(CFG.zonas[+$('zona').value]?.c||0):0;
 const pago=()=>document.querySelector('input[name="pago"]:checked').value;
 function changed(){
-  cart=cart.filter(l=>ITEMS[l.id]);save('dj_carrito',cart);const n=count();
+  cart=cart.filter(l=>ITEMS[l.id]);save('dj_carrito2',cart);const n=count();
   $('bar').classList.toggle('hide',!n);$('barN').textContent=n;$('barT').textContent=fmt(subtotal());
   document.querySelectorAll('[data-inc]').forEach(el=>{const q=cart.filter(l=>l.id===el.dataset.inc).reduce((a,l)=>a+l.q,0);el.textContent=q?q+' en tu pedido ♡':''});
   renderCart();
@@ -411,7 +415,7 @@ function done(num,tot,p,url){
 $('doneView').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='¡Copiado!'}catch(er){b.textContent='Mantené apretado'}setTimeout(()=>b.textContent='Copiar',1800)});
 
 /* la primera vez arranca con un pedido de ejemplo */
-if(!cart.length&&!load('dj_visto',0)){cart=[{key:'milac|Puré de papas,Napolitana|',id:'milac',ops:['Puré de papas','Napolitana'],unit:15000,q:1,note:''},{key:'empc|Media docena|',id:'empc',ops:['Media docena'],unit:8500,q:1,note:''}];save('dj_visto',1)}
+if(!cart.length&&!load('dj_visto2',0)){cart=[{key:'milan|Puré de papas|',id:'milan',ops:['Puré de papas'],unit:8000,q:1,note:''},{key:'empc||',id:'empc',ops:[],unit:10000,q:1,note:''}];save('dj_visto2',1)}
 changed();
 }
 </script>

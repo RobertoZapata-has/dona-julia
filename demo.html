@@ -282,7 +282,7 @@ legend,.lbl{font-weight:800;font-size:15px;margin-bottom:8px;display:block}
 {
 const JULIA='julia.webp';
 const ALIAS='DONA.JULIA.MP';
-const KEY='dj_demo_v2';
+const KEY='dj_demo_v3';
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -298,50 +298,56 @@ const ico={
 };
 
 /* ---------- datos ---------- */
-const GUAR={t:'Guarnición',ch:[['Papas fritas',0],['Puré de papas',0],['Ensalada mixta',0]]};
-const SALSA={t:'Salsa',ch:[['Fileto',0],['Crema',0],['Mixta',0],['Bolognesa',1500]]};
-const CANT={t:'Cantidad',ch:[['Unidad',0],['Media docena',7000],['Docena',14500]]};
-const CATS=['Platos del día','Minutas','Pastas caseras','Empanadas','Guarniciones','Postres','Bebidas'];
+const CATS=['Platos caseros','Pizzas','Empanadas','Lomos','Hamburguesas','Papas','Panchos'];
 const MENU0=[
- ['guiso',0,'Guiso de lentejas','Con chorizo colorado, panceta y verduras.',9500],
- ['carbo',0,'Carbonada mendocina','Carne, zapallo, choclo y durazno.',10500],
- ['pastel',0,'Pastel de papas','Carne a cuchillo bajo puré gratinado.',11000],
- ['milac',1,'Milanesa de carne','De nalga, rebozada en el día.',12500,[GUAR,{t:'Estilo',ch:[['Simple',0],['Napolitana',2500],['A caballo',1500]]}]],
- ['milap',1,'Milanesa de pollo','Suprema tierna y dorada.',11500,[GUAR,{t:'Estilo',ch:[['Simple',0],['Napolitana',2500]]}]],
- ['tort',1,'Tortilla de papas','Jugosa, para 2 personas.',8500],
- ['noq',2,'Ñoquis de papa','Livianos, como los del 29.',9000,[SALSA]],
- ['rav',2,'Ravioles de verdura y ricota','Docena generosa.',10000,[SALSA]],
- ['can',2,'Canelones de verdura','Gratinados con salsa mixta.',10500],
- ['empc',3,'Empanada de carne','Cortada a cuchillo.',1500,[CANT]],
- ['empp',3,'Empanada de pollo','Con morrón y verdeo.',1500,[CANT]],
- ['papas',4,'Papas fritas','Porción grande.',5000],
- ['ens',4,'Ensalada mixta','Lechuga, tomate y cebolla.',4000],
- ['flan',5,'Flan casero','Con dulce de leche o crema.',4500],
- ['arroz',5,'Arroz con leche','Con canela.',4000],
- ['agua',6,'Agua sin gas 500 ml','',1500],
- ['gas',6,'Gaseosa 1,5 L','Línea Coca-Cola.',4000,[{t:'Sabor',ch:[['Coca-Cola',0],['Sprite',0],['Fanta',0]]}]]
+ ['cost',0,'Costeletas con guarnición','Con arroz o fideos, y papas o ensalada.',8000,[{t:'Guarnición',ch:[['Arroz',0],['Fideos',0]]},{t:'Y además',ch:[['Papas fritas',0],['Ensalada',0]]}]],
+ ['mila',0,'Milanesa con guarnición','Con papas fritas o ensalada.',8000,[{t:'Guarnición',ch:[['Papas fritas',0],['Ensalada',0]]}]],
+ ['milan',0,'Milanesa napolitana','Con puré, papas fritas o ensalada.',8000,[{t:'Guarnición',ch:[['Puré de papas',0],['Papas fritas',0],['Ensalada',0]]}]],
+ ['bife',0,'Bife borracho','Con su porción de papas fritas y huevo frito.',8000],
+ ['aji',0,'Ají de fideos','Con ensalada.',8000],
+ ['polloap',0,'Pollo con arroz y papa','',8000],
+ ['picante',0,'Picante de pollo','',8000],
+ ['fidbol',0,'Fideos con boloñesa','',8000],
+ ['broaster',0,'Pollo a la broaster','Con bombas de papa y ensalada.',8000],
+ ['muzza',1,'Muzza','',10000],
+ ['morron',1,'Especial con morrón','',13000],
+ ['fugazza',1,'Fugazza','',13000],
+ ['cebolla',1,'Con cebolla caramelizada','',13000],
+ ['napo',1,'Napolitana','',13000],
+ ['huevo',1,'Especial con huevo frito','',15000],
+ ['empc',2,'Empanadas de carne','La docena.',10000],
+ ['empjq',2,'Empanadas de jamón y queso','La docena.',12000],
+ ['lomo',3,'Lomo','Elegí el tamaño: 25 o 30 cm.',13000,[{t:'Tamaño',ch:[['25 cm',0],['30 cm',2000]]}]],
+ ['hchica',4,'Hamburguesa chica rellena','',7000],
+ ['hgrande',4,'Hamburguesa grande completa','',10000],
+ ['pmed',5,'Papas fritas medianas','',4000],
+ ['pgr',5,'Papas fritas grandes','',5000],
+ ['salchi',5,'Salchipapa grande','',6000],
+ ['pesp',5,'Papa especial','Con jamón, queso y huevo.',7000],
+ ['pancho',6,'Pancho','',2000],
+ ['panchop',6,'Pancho con lluvia de papas','',2500]
 ].map(([id,c,n,d,p,o])=>({id,cat:CATS[c],n,d,p,on:true,o:o||[]}));
 function seed(){
-  const S={v:2,menu:JSON.parse(JSON.stringify(MENU0)),orders:[],calls:[],cuenta:{},rate:{},ratings:[],seq:100};
-  S.menu.find(m=>m.id==='pastel').on=false;
+  const S={v:3,menu:JSON.parse(JSON.stringify(MENU0)),orders:[],calls:[],cuenta:{},rate:{},ratings:[],seq:100};
+  S.menu.find(m=>m.id==='picante').on=false;
   const it=(id,q,ops=[],note='')=>{const m=S.menu.find(x=>x.id===id);let u=m.p;m.o.forEach((g,i)=>{const c=g.ch.find(c=>c[0]===ops[i]);if(c)u+=c[1]});return{id,n:m.n,ops,unit:u,q,note}};
   const today=(h,mi)=>{const d=new Date();d.setHours(h,mi,0,0);return d.getTime()};
   const add=(mesa,items,status,t,paid,cli,tipo,pago)=>{S.seq++;const env=tipo==='del'?2500:0;S.orders.push({id:'o'+S.seq,num:S.seq,mesa,tipo:tipo||'mesa',cli,envio:env,pago:pago||{m:'mp',ok:true},items,total:items.reduce((a,i)=>a+i.unit*i.q,0)+env,status,t,paid})};
-  const past=[[11,40,1,[['guiso',2],['agua',2]]],[12,5,4,[['milac',2,['Puré de papas','Napolitana']],['gas',1,['Coca-Cola']]]],[12,20,6,[['noq',3,['Bolognesa']]]],[12,35,2,[['empc',1,['Docena']],['gas',1,['Sprite']]]],[12,50,3,[['carbo',2],['flan',2,['Dulce de leche']]]],[13,5,5,[['milap',1,['Papas fritas','Simple']],['ens',1]]],[13,15,1,[['rav',2,['Fileto']],['agua',2]]],[13,30,4,[['milac',3,['Papas fritas','Napolitana']],['papas',1],['gas',1,['Coca-Cola']]]],[13,45,6,[['guiso',1],['arroz',1]]],[14,0,2,[['tort',1],['ens',1]]],[14,20,3,[['milac',1,['Ensalada mixta','A caballo']]]],[14,40,5,[['can',2],['flan',1,['Crema']]]]];
+  const past=[[11,40,1,[['bife',2]]],[12,5,4,[['milan',2,['Puré de papas']],['pgr',1]]],[12,20,6,[['aji',3]]],[12,35,2,[['empc',1],['muzza',1]]],[12,50,3,[['broaster',2]]],[13,5,5,[['cost',1,['Arroz','Ensalada']]]],[13,15,1,[['polloap',2]]],[13,30,4,[['mila',3,['Papas fritas']],['salchi',1]]],[13,45,6,[['fidbol',1]]],[14,0,2,[['lomo',1,['30 cm']]]],[14,20,3,[['hgrande',2],['pmed',1]]],[14,40,5,[['milan',2,['Ensalada']]]]];
   past.forEach(([h,mi,mesa,its])=>add(mesa,its.map(x=>it(...x)),'entregado',today(h,mi),true));
+  [[12,10,'Lucía M.',[['mila',2,['Ensalada']]]],[12,45,'Familia Ortiz',[['empjq',2],['muzza',1]]],[13,20,'Pablo R.',[['napo',1],['pgr',1]]],[13,55,'Sofía G.',[['aji',2]]]].forEach(([h,mi,nom,its])=>add(null,its.map(x=>it(...x)),'entregado',today(h,mi),true,{nom,dir:'San Martín 1450',zona:'De 2 a 4 km'},'del'));
   const now=Date.now();
-  add(2,[it('milac',2,['Papas fritas','Napolitana']),it('gas',1,['Coca-Cola'])],'cocina',now-12*60000,false);
-  add(3,[it('carbo',1),it('agua',1)],'listo',now-24*60000,false);
-  add(5,[it('empc',1,['Media docena']),it('noq',1,['Crema'],'sin queso rallado')],'nuevo',now-2*60000,false);
-  [[12,10,'Lucía M.',[['milac',2,['Puré de papas','Simple']]]],[12,45,'Familia Ortiz',[['empc',2,['Docena']],['gas',1,['Coca-Cola']]]],[13,20,'Pablo R.',[['rav',2,['Bolognesa']],['flan',2,['Mixto']]]],[13,55,'Sofía G.',[['guiso',2]]]].forEach(([h,mi,nom,its])=>add(null,its.map(x=>it(...x)),'entregado',today(h,mi),true,{nom,dir:'San Martín 1450',zona:'De 2 a 4 km'},'del'));
-  add(null,[it('milap',2,['Papas fritas','Napolitana']),it('ens',1)],'cocina',now-9*60000,false,{nom:'Carla V.',dir:'Belgrano 233 (portón verde)',zona:'Hasta 2 km'},'del',{m:'tr',ok:false});
-  add(null,[it('empc',1,['Docena'])],'camino',now-31*60000,false,{nom:'Martín L.',dir:'Mitre 870, dpto 3',zona:'De 2 a 4 km'},'del',{m:'ef',ok:false});
+  add(2,[it('milan',2,['Papas fritas']),it('pgr',1)],'cocina',now-12*60000,false);
+  add(3,[it('broaster',1)],'listo',now-24*60000,false);
+  add(5,[it('empc',1),it('huevo',1,[],'cortada en 8')],'nuevo',now-2*60000,false);
+  add(null,[it('broaster',2),it('pmed',1)],'cocina',now-9*60000,false,{nom:'Carla V.',dir:'Belgrano 233 (portón verde)',zona:'Hasta 2 km'},'del',{m:'tr',ok:false});
+  add(null,[it('empc',1)],'camino',now-31*60000,false,{nom:'Martín L.',dir:'Mitre 870, dpto 3',zona:'De 2 a 4 km'},'del',{m:'ef',ok:false});
   S.calls.push({id:'c1',mesa:3,tipo:'moza',t:now-60000,done:false});
-  [[5,['Riquísimo','Abundante'],'Como en lo de mi abuela.'],[5,['Buena atención','Volvería'],''],[4,['Riquísimo','Rápido'],'La carbonada, un lujo.'],[5,['Abundante'],''],[4,['Volvería'],'Tardó un poquito pero valió la pena.']].forEach(([s,tags,c],i)=>S.ratings.push({mesa:1+i,stars:s,tags,c,t:today(12+i,10)}));
+  [[5,['Riquísimo','Abundante'],'Como en lo de mi abuela.'],[5,['Buena atención','Volvería'],''],[4,['Riquísimo','Rápido'],'El ají de fideos, un lujo.'],[5,['Abundante'],''],[4,['Volvería'],'Tardó un poquito pero valió la pena.']].forEach(([st,tags,c],i)=>S.ratings.push({mesa:1+i,stars:st,tags,c,t:today(12+i,10)}));
   return S;
 }
 let S;
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==2)S=seed()}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==3)S=seed()}
 let bc=null;try{bc=new BroadcastChannel('dj_demo')}catch(e){}
 function commit(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{bc&&bc.postMessage(1)}catch(e){}render()}
 const remote=()=>{load();const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!$('sheet').hidden)return;if(a&&a.tagName==='INPUT'&&a.closest('#app'))return;render()};
@@ -384,7 +390,7 @@ const STEPS=[['nuevo','Recibido'],['cocina','En la cocina'],['listo','Listo, va 
 const STEPS_D=[['nuevo','Recibido'],['cocina','En la cocina'],['camino','En camino'],['entregado','Entregado']];
 const STEPS_R=[['nuevo','Recibido'],['cocina','En la cocina'],['listo','Listo para retirar'],['entregado','Retirado']];
 const ZONAS=[['Hasta 2 km',1500],['De 2 a 4 km',2500],['De 4 a 6 km',3500]];
-const MIN_DEL=12000;
+const MIN_DEL=8000;
 const HORARIOS=[[11*60,15*60],[19*60,24*60]];
 const hh=v=>(v%1440===0?'00':Math.floor(v/60))+(v%60?':'+String(v%60).padStart(2,'0'):'')+' hs';
 function estado(){
@@ -425,7 +431,7 @@ function vMesa(n){
 function menuBlock(){
   const items=S.menu.filter(m=>m.cat===catSel);
   return `<nav class="cats"><div class="wrap">${CATS.map(c=>`<button type="button" data-act="cat" data-c="${esc(c)}" style="${c===catSel?'background:var(--red);color:#fff;border-color:var(--red)':''}">${esc(c)}</button>`).join('')}</div></nav>
-  <div class="wrap padb"><section class="ficha"><h2 class="hand">${esc(catSel)}</h2>${items.map(m=>{const q=cart.filter(l=>l.id===m.id).reduce((a,l)=>a+l.q,0);return `<div class="item ${m.on?'':'off'}"><div><div class="row"><h3>${esc(m.n)}${m.on?'':'<span class="agot">agotado</span>'}</h3><span class="dots"></span><span class="price">${fmt(m.p)}${m.o.some(g=>g.t==='Cantidad')?' c/u':''}</span></div>${m.d?`<p>${esc(m.d)}</p>`:''}${q?`<div class="inc">${q} en tu pedido ♡</div>`:''}</div><button class="add" type="button" data-act="item" data-id="${m.id}" ${m.on?'':'disabled'} aria-label="Agregar ${esc(m.n)}">+</button></div>`}).join('')||'<p class="note">No hay platos en esta categoría.</p>'}</section></div>
+  <div class="wrap padb"><section class="ficha"><h2 class="hand">${esc(catSel)}</h2>${items.map(m=>{const q=cart.filter(l=>l.id===m.id).reduce((a,l)=>a+l.q,0);return `<div class="item ${m.on?'':'off'}"><div><div class="row"><h3>${esc(m.n)}${m.on?'':'<span class="agot">agotado</span>'}</h3><span class="dots"></span><span class="price">${m.id==='lomo'?'desde ':''}${fmt(m.p)}</span></div>${m.d?`<p>${esc(m.d)}</p>`:''}${q?`<div class="inc">${q} en tu pedido ♡</div>`:''}</div><button class="add" type="button" data-act="item" data-id="${m.id}" ${m.on?'':'disabled'} aria-label="Agregar ${esc(m.n)}">+</button></div>`}).join('')||'<p class="note">No hay platos en esta categoría.</p>'}</section></div>
   ${cart.length?`<div class="bar"><button type="button" data-act="cart"><span><span class="n">${cart.reduce((a,l)=>a+l.q,0)}</span>Ver mi pedido</span><span class="price">${fmt(cart.reduce((a,l)=>a+l.unit*l.q,0))}</span></button></div>`:''}`;
 }
 function vRate(n){
