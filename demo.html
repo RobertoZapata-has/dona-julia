@@ -282,7 +282,7 @@ legend,.lbl{font-weight:800;font-size:15px;margin-bottom:8px;display:block}
 {
 const JULIA='julia.webp';
 const ALIAS='DONA.JULIA.MP';
-const KEY='dj_demo_v3';
+const KEY='dj_demo_v4';
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -324,11 +324,11 @@ const MENU0=[
  ['pgr',5,'Papas fritas grandes','',5000],
  ['salchi',5,'Salchipapa grande','',6000],
  ['pesp',5,'Papa especial','Con jamón, queso y huevo.',7000],
- ['pancho',6,'Pancho','',2000],
- ['panchop',6,'Pancho con lluvia de papas','',2500]
+ ['pancho',6,'Pancho','',2500],
+ ['panchop',6,'Pancho con lluvia de papas','',2000]
 ].map(([id,c,n,d,p,o])=>({id,cat:CATS[c],n,d,p,on:true,o:o||[]}));
 function seed(){
-  const S={v:3,menu:JSON.parse(JSON.stringify(MENU0)),orders:[],calls:[],cuenta:{},rate:{},ratings:[],seq:100};
+  const S={v:4,menu:JSON.parse(JSON.stringify(MENU0)),orders:[],calls:[],cuenta:{},rate:{},ratings:[],seq:100};
   S.menu.find(m=>m.id==='picante').on=false;
   const it=(id,q,ops=[],note='')=>{const m=S.menu.find(x=>x.id===id);let u=m.p;m.o.forEach((g,i)=>{const c=g.ch.find(c=>c[0]===ops[i]);if(c)u+=c[1]});return{id,n:m.n,ops,unit:u,q,note}};
   const today=(h,mi)=>{const d=new Date();d.setHours(h,mi,0,0);return d.getTime()};
@@ -347,7 +347,7 @@ function seed(){
   return S;
 }
 let S;
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==3)S=seed()}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||S.v!==4)S=seed()}
 let bc=null;try{bc=new BroadcastChannel('dj_demo')}catch(e){}
 function commit(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{bc&&bc.postMessage(1)}catch(e){}render()}
 const remote=()=>{load();const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!$('sheet').hidden)return;if(a&&a.tagName==='INPUT'&&a.closest('#app'))return;render()};
