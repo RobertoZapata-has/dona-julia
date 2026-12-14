@@ -1,17 +1,27 @@
-# Doña Julia · pedidos
+# Doña Julia · sistema de pedidos
 
-Menú online de Doña Julia, casa de comidas caseras. El cliente arma el pedido en el carrito y lo envía armado por WhatsApp, con el total, la forma de pago y el alias para transferir.
+Casa de comidas caseras. Pedidos de delivery, retiro y mesas, con cocina en vivo y panel para Julia.
 
-- Todo lo editable (WhatsApp, alias, titular, pedido mínimo, horarios, zonas de envío y el menú) está en el objeto `CFG` y la lista `MENU` al principio del `<script>` de `index.html`.
-- Para publicarlo: Settings → Pages → Deploy from a branch → `main` / root.
+## Páginas
 
-## Demo del sistema completo (`demo.html`)
+| Archivo | Para qué |
+|---|---|
+| `index.html` | **La app real**, conectada a Supabase. Según el link muestra cada parte: |
+| | `./` → carta para pedir delivery o retiro |
+| | `./#mesa-1` … `./#mesa-6` → cliente sentado en la mesa (QR) |
+| | `./#cocina` → pantalla de la cocina (pide usuario) |
+| | `./#admin` → panel de Julia: ventas, delivery, mesas y QR, carta y precios, opiniones, ajustes (pide usuario) |
+| `demo.html` | Demo sin base de datos, con datos de ejemplo y un selector para pasar entre las partes. |
+| `whatsapp.html` | Plan B: arma el pedido y lo manda por WhatsApp, sin base de datos. |
 
-Una sola página con un selector arriba para pasar entre las tres partes:
+## Puesta en marcha
 
-- **Doña Julia** (`#admin`): ventas del día, carta con precios editables y platos agotados, mesas con su QR y cobro, opiniones.
-- **Cocina** (`#cocina`): comandas de salón y delivery, Nuevos → En cocina → Para servir, avisos de "llamar a la moza" y "pide la cuenta".
-- **Cliente delivery** (`#delivery`): pide desde su casa con delivery o retiro, paga (Mercado Pago simulado, transferencia o efectivo) y sigue el pedido hasta que llega.
-- **Cliente en la mesa** (`#mesa-1` a `#mesa-6`): carta, seguimiento del pedido, llamar a la moza, pagar (Mercado Pago simulado, efectivo o transferencia) y calificar.
+1. Seguir **[SUPABASE.md](SUPABASE.md)**: crear el proyecto, correr `supabase/schema.sql` y completar `config.js`.
+2. Activar GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
 
-Los datos de la demo se guardan en el navegador del dispositivo y se sincronizan entre pestañas. La versión real va a usar una base de datos (Supabase) para conectar varios celulares.
+## Archivos
+
+- `supabase/schema.sql` — tablas, seguridad, funciones y la carta inicial. Se puede volver a correr.
+- `config.js` — URL y clave pública de Supabase.
+- `manifest*.webmanifest`, `icon-*.png` — para instalarla como app en el celular.
+- `julia.webp` — ilustración de Doña Julia.
